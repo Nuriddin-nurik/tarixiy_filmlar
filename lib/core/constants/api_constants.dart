@@ -9,6 +9,8 @@ class ApiConstants {
   static const String telegramLinkStart = '/account/telegram/link/start';
   static const String telegramLinkCheck = '/account/telegram/link/check';
   static const String googleLink = '/account/google/link';
+  static const String telegramUnlink = '/account/telegram/unlink';
+  static const String googleUnlink = '/account/google/unlink';
   static const String telegramSync = '/account/telegram/sync';
   static const String home = '/home';
   static const String seriesAll = '/series/all';

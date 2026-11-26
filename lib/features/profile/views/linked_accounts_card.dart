@@ -47,6 +47,7 @@ class _LinkedAccountsCardState extends State<LinkedAccountsCard> with SingleTick
       final linkedCount = (googleLinked ? 1 : 0) + (hasTelegram ? 1 : 0);
       final googleLoading = c.isLinkingGoogle.value;
       final telegramLoading = c.isLinkingTelegram.value;
+      final canUnlink = linkedCount == 2 && !c.isUnlinking.value;
 
       return Container(
         padding: EdgeInsets.fromLTRB(16.w, 14.h, 16.w, 16.h),
@@ -127,6 +128,13 @@ class _LinkedAccountsCardState extends State<LinkedAccountsCard> with SingleTick
                     color: _google,
                     loading: googleLoading,
                     onLink: c.linkGoogle,
+                    onUnlink: canUnlink
+                        ? () => _confirmUnlink(
+                              "Google'ni uzish",
+                              "Google hisobingizdan uziladi. Bundan keyin faqat Telegram orqali kirasiz, obunalaringiz shu hisobda qoladi.",
+                              c.unlinkGoogle,
+                            )
+                        : null,
                     align: CrossAxisAlignment.start,
                   ),
                 ),
@@ -139,6 +147,13 @@ class _LinkedAccountsCardState extends State<LinkedAccountsCard> with SingleTick
                     loading: telegramLoading,
                     onLink: c.linkTelegram,
                     onCancel: c.cancelTelegramLink,
+                    onUnlink: canUnlink
+                        ? () => _confirmUnlink(
+                              "Telegram'ni uzish",
+                              "Telegram hisobingizdan uziladi. Botdan kelgan obunalar bu hisobdan olib tashlanadi. Keyin boshqa Telegram ulashingiz mumkin.",
+                              c.unlinkTelegram,
+                            )
+                        : null,
                     align: CrossAxisAlignment.end,
                   ),
                 ),
@@ -288,6 +303,7 @@ class _LinkedAccountsCardState extends State<LinkedAccountsCard> with SingleTick
     required bool loading,
     required VoidCallback onLink,
     VoidCallback? onCancel,
+    VoidCallback? onUnlink,
     required CrossAxisAlignment align,
   }) {
     final linked = value != null;
@@ -305,7 +321,24 @@ class _LinkedAccountsCardState extends State<LinkedAccountsCard> with SingleTick
             overflow: TextOverflow.ellipsis,
             textAlign: textAlign,
             style: TextStyle(color: _soft, fontSize: 12.sp, height: 1.3),
-          )
+          ),
+        if (linked && onUnlink != null) ...[
+          SizedBox(height: 6.h),
+          _chip(
+            color: Colors.white,
+            onTap: onUnlink,
+            child: Row(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                Icon(Icons.link_off_rounded, size: 14.sp, color: _soft),
+                SizedBox(width: 5.w),
+                Text('Uzish'.tr, style: TextStyle(color: _soft, fontSize: 12.sp)),
+              ],
+            ),
+          ),
+        ],
+        if (linked)
+          const SizedBox.shrink()
         else if (loading)
           _chip(
             color: color,
@@ -342,6 +375,27 @@ class _LinkedAccountsCardState extends State<LinkedAccountsCard> with SingleTick
           ),
       ],
     );
+  }
+
+  void _confirmUnlink(String title, String message, Future<void> Function() action) {
+    Get.dialog(AlertDialog(
+      backgroundColor: AppColors.surface,
+      title: Text(title.tr, style: const TextStyle(color: Colors.white)),
+      content: Text(message.tr, style: const TextStyle(color: AppColors.textSecondary)),
+      actions: [
+        TextButton(
+          onPressed: Get.back,
+          child: Text('Bekor qilish'.tr, style: const TextStyle(color: AppColors.textSecondary)),
+        ),
+        TextButton(
+          onPressed: () {
+            Get.back();
+            action();
+          },
+          child: Text('Uzish'.tr, style: const TextStyle(color: AppColors.danger)),
+        ),
+      ],
+    ));
   }
 
   Widget _chip({required Color color, required Widget child, VoidCallback? onTap, bool filled = false}) {

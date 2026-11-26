@@ -253,6 +253,66 @@ class ProfileController extends GetxController with WidgetsBindingObserver {
     }
   }
 
+  var isUnlinking = false.obs;
+
+  Future<void> unlinkTelegram() async {
+    if (isUnlinking.value) return;
+    isUnlinking(true);
+    try {
+      final res = await _dio.post(
+        ApiConstants.telegramUnlink,
+        options: Options(validateStatus: (s) => s != null && s < 500),
+      );
+      if (res.statusCode == 200) {
+        await Get.find<HomeController>().fetchHomeData();
+        await loadSubscription();
+        appSnack('Tayyor'.tr, 'Telegram uzildi'.tr);
+      } else {
+        appSnack('Xato'.tr, _unlinkError(res.data));
+      }
+    } catch (_) {
+      appSnack('Xato'.tr, "Uzib bo'lmadi, qaytadan urinib ko'ring".tr);
+    } finally {
+      isUnlinking(false);
+    }
+  }
+
+  Future<void> unlinkGoogle() async {
+    if (isUnlinking.value) return;
+    isUnlinking(true);
+    try {
+      final res = await _dio.post(
+        ApiConstants.googleUnlink,
+        data: {'deviceId': await DeviceId.get()},
+        options: Options(validateStatus: (s) => s != null && s < 500),
+      );
+      final data = res.data;
+      if (res.statusCode == 200 && data is Map && data['token'] != null) {
+        final prefs = await SharedPreferences.getInstance();
+        await prefs.setString('access_token', data['token'] ?? '');
+        await prefs.setString('refresh_token', data['refreshToken'] ?? '');
+        try {
+          await GoogleSignIn().signOut();
+        } catch (_) {}
+        await Get.find<HomeController>().fetchHomeData();
+        await loadSubscription();
+        appSnack('Tayyor'.tr, 'Google uzildi'.tr);
+      } else {
+        appSnack('Xato'.tr, _unlinkError(data));
+      }
+    } catch (_) {
+      appSnack('Xato'.tr, "Uzib bo'lmadi, qaytadan urinib ko'ring".tr);
+    } finally {
+      isUnlinking(false);
+    }
+  }
+
+  String _unlinkError(dynamic data) {
+    final status = data is Map ? data['status'] : null;
+    if (status == 'UNLINK_COOLDOWN') return 'Akkauntni 24 soatda bir marta uzish mumkin'.tr;
+    return "Uzib bo'lmadi, qaytadan urinib ko'ring".tr;
+  }
+
   String _linkError(dynamic data) {
     final status = data is Map ? data['status'] : null;
     switch (status) {
