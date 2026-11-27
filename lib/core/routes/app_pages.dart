@@ -16,9 +16,15 @@ import '../../features/profile/views/settings_view.dart';
 import '../../features/profile/views/downloads_view.dart';
 import '../../features/profile/views/faq_view.dart';
 import '../../features/notifications/views/notifications_view.dart';
+import '../../features/splash/splash_view.dart';
 
 class AppPages {
   static final pages = [
+    GetPage(
+      name: Routes.SPLASH,
+      page: () => const SplashView(),
+      transition: Transition.fadeIn,
+    ),
     GetPage(
       name: Routes.AUTH,
       page: () => const AuthView(),

@@ -21,6 +21,7 @@ class PushService {
 
   static final _local = FlutterLocalNotificationsPlugin();
   static bool _ready = false;
+  static bool launchedFromPush = false;
 
   static Future<void> init() async {
     try {
@@ -80,6 +81,7 @@ class PushService {
     FirebaseMessaging.onMessageOpenedApp.listen((m) => _openFromPush(m.data['seriesId']));
     final initial = await FirebaseMessaging.instance.getInitialMessage();
     if (initial != null) {
+      launchedFromPush = true;
       Future.delayed(const Duration(milliseconds: 800), () => _openFromPush(initial.data['seriesId']));
     }
 

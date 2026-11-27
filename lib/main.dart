@@ -14,6 +14,7 @@ import 'core/notifications/push_service.dart';
 import 'core/cast/cast_service.dart';
 import 'features/notifications/controllers/notifications_controller.dart';
 import 'features/player/controllers/download_controller.dart';
+import 'features/splash/splash_view.dart';
 
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
@@ -39,7 +40,11 @@ Future<void> main() async {
     notifications.refreshUnread();
   }
 
-  runApp(MyApp(initialRoute: loggedIn ? Routes.MAIN : Routes.AUTH, locale: locale));
+  final target = loggedIn ? Routes.MAIN : Routes.AUTH;
+  final showSplash = !PushService.launchedFromPush;
+  SplashView.nextRoute = target;
+
+  runApp(MyApp(initialRoute: showSplash ? Routes.SPLASH : target, locale: locale));
 }
 
 class MyApp extends StatelessWidget {
@@ -80,6 +85,7 @@ class MyApp extends StatelessWidget {
           initialRoute: initialRoute,
           getPages: AppPages.pages,
           onReady: () async {
+            if (initialRoute == Routes.SPLASH) return;
             if (await ConnectivityWatcher.checkOffline()) ConnectivityWatcher.openDownloads();
           },
         );

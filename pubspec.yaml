@@ -71,6 +71,8 @@ flutter:
   assets:
     - assets/
     - assets/icons/
+    - assets/splash/
+    - assets/sounds/
 
   # Figma dizaynidagi shriftlar (ilova ichida — internetsiz ham ishlaydi)
   fonts:
