@@ -150,7 +150,7 @@ class _LinkedAccountsCardState extends State<LinkedAccountsCard> with SingleTick
                     onUnlink: canUnlink
                         ? () => _confirmUnlink(
                               "Telegram'ni uzish",
-                              "Telegram hisobingizdan uziladi. Botdan kelgan obunalar bu hisobdan olib tashlanadi. Keyin boshqa Telegram ulashingiz mumkin.",
+                              "Telegram hisobingizdan uziladi. Keyin boshqa Telegram ulashingiz mumkin.",
                               c.unlinkTelegram,
                             )
                         : null,

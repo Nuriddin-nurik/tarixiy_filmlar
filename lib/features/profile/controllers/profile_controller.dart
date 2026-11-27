@@ -310,6 +310,15 @@ class ProfileController extends GetxController with WidgetsBindingObserver {
   String _unlinkError(dynamic data) {
     final status = data is Map ? data['status'] : null;
     if (status == 'UNLINK_COOLDOWN') return 'Akkauntni 24 soatda bir marta uzish mumkin'.tr;
+    if (status == 'ACTIVE_SUBSCRIPTION') {
+      final until = DateTime.tryParse('${data['until'] ?? ''}');
+      if (until == null) return "Faol obuna bor, uni tugaguncha akkauntni uzib bo'lmaydi".tr;
+      final d = '${until.day.toString().padLeft(2, '0')}.${until.month.toString().padLeft(2, '0')}.${until.year}';
+      final key = data['provider'] == 'TELEGRAM'
+          ? "Telegram'dan olingan obuna @d gacha faol. Obuna tugagach Telegram'ni uzishingiz mumkin"
+          : "Ilovada olingan obuna @d gacha faol. Obuna tugagach Google'ni uzishingiz mumkin";
+      return key.trParams({'d': d});
+    }
     return "Uzib bo'lmadi, qaytadan urinib ko'ring".tr;
   }
 
