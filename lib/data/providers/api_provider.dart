@@ -101,6 +101,16 @@ class ApiProvider {
     return (response.data as List).map((i) => SubscriptionPlanModel.fromJson(i)).toList();
   }
 
+  Future<List<SeriesModel>> getPlanSeries(int planId) async {
+    final response = await _dioClient.dio.get(ApiConstants.planSeries(planId));
+    return (response.data as List).map((i) => SeriesModel.fromJson(i)).toList();
+  }
+
+  Future<SeriesPurchaseOptionsModel> getSeriesOptions(int seriesId) async {
+    final response = await _dioClient.dio.get(ApiConstants.seriesOptions(seriesId));
+    return SeriesPurchaseOptionsModel.fromJson(response.data);
+  }
+
   Future<PaymentOrderModel> createPaymentOrder({int? planId, int? seriesId, required int months, String? promoCode}) async {
     final response = await _dioClient.dio.post(ApiConstants.createPayment, data: {
       'subscriptionPlanId': planId,

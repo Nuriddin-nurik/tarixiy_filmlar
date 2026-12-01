@@ -307,8 +307,8 @@ const Map<String, String> _ru = {
       "Чтобы смотреть офлайн, нажмите кнопку загрузки на странице плеера.",
 
   "Obunani qanday sotib olaman?": "Как оформить подписку?",
-  "Profil → Premium obuna → «Ulanish» tugmasini bosing, muddatni tanlang va Pixy orqali to'lang. To'lovdan so'ng ilovaga qaytib, sahifani yangilang.":
-      "Профиль → Премиум подписка → нажмите «Подключить», выберите срок и оплатите через Pixy. После оплаты вернитесь в приложение и обновите страницу.",
+  "Profil → Premium tariflar → kerakli tarifni oching va «Sotib olish» tugmasini bosing, muddatni tanlang va Pixy orqali to'lang. Faqat bitta serial kerak bo'lsa, serial sahifasida «Shu serial» variantini tanlang. To'lovdan so'ng ilovaga qaytib, sahifani yangilang.":
+      "Профиль → Премиум тарифы → откройте нужный тариф и нажмите «Купить», выберите срок и оплатите через Pixy. Если нужен только один сериал, на его странице выберите вариант «Этот сериал». После оплаты вернитесь в приложение и обновите страницу.",
   "Bepul qismlar bormi?": "Есть ли бесплатные серии?",
   "Ha. Ko'p seriallarning dastlabki qismlari bepul. Ular serial sahifasida «Bepul» belgisi bilan ko'rsatilgan.":
       "Да. Первые серии многих сериалов бесплатны. На странице сериала они отмечены как «Бесплатно».",
@@ -321,4 +321,29 @@ const Map<String, String> _ru = {
   "To'lov qildim, lekin serial ochilmadi": "Я оплатил, но сериал не открылся",
   "Sahifani pastga tortib yangilang. Muammo davom etsa, Qo'llab-quvvatlash orqali foydalanuvchi ID raqamingizni yuboring.":
       "Потяните страницу вниз, чтобы обновить. Если проблема сохраняется, отправьте свой ID пользователя в поддержку.",
+
+  "Premium tariflar": "Премиум тарифы",
+  "Premium": "Премиум",
+  "Tarifni oching — unga kiradigan seriallarni ko'rasiz": "Откройте тариф — увидите, какие сериалы в него входят",
+  "Hamma seriallar": "Все сериалы",
+  "@narx / oy": "@narx / мес.",
+  "@narx / 3 oy": "@narx / 3 мес.",
+  "Faol": "Активен",
+  "Faol • @kun kun qoldi": "Активен • осталось @kun дн.",
+  "Sotib olish": "Купить",
+  "Seriallarni yuklab bo'lmadi. Qayta urinish": "Не удалось загрузить сериалы. Повторить",
+  "Hozircha seriallar yo'q": "Пока нет сериалов",
+  "Serialni qanday ochasiz?": "Как открыть сериал?",
+  "Faqat shu serial": "Только этот сериал",
+  "Shu serialning barcha qismlari": "Все серии этого сериала",
+  "@n ta serial kiradi": "Входит сериалов: @n",
+  "Seriallarni ko'rish ›": "Смотреть сериалы ›",
+  "3 oy cheksiz": "3 месяца без ограничений",
+  "Tariflarni ko'rish": "Посмотреть тарифы",
+  "@nom • @kun kun qoldi": "@nom • осталось @kun дн.",
+  "@n ta tarif faol": "Активно тарифов: @n",
+  "@kun kun qoldi": "осталось @kun дн.",
+  "Seriallar to'plamlarini qulay narxda oling": "Подборки сериалов по выгодной цене",
+  "Ko'rish": "Смотреть",
+  "Bu serial sizga ochiq": "Этот сериал вам доступен",
 };

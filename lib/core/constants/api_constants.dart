@@ -19,6 +19,8 @@ class ApiConstants {
   static const String continueWatching = '/series/continue-watching';
 
   static const String subscriptionPlans = '/subscription/plans';
+  static String planSeries(int planId) => '/subscription/plans/$planId/series';
+  static String seriesOptions(int seriesId) => '/subscription/series/$seriesId/options';
   static const String createPayment = '/api/payment/create';
   static const String checkPromo = '/api/payment/promo/check';
   static const String deleteAccount = '/account/me';

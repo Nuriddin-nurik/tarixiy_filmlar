@@ -10,7 +10,7 @@ class FaqView extends StatelessWidget {
   static const _items = [
     (
       'Obunani qanday sotib olaman?',
-      "Profil → Premium obuna → «Ulanish» tugmasini bosing, muddatni tanlang va Pixy orqali to'lang. To'lovdan so'ng ilovaga qaytib, sahifani yangilang."
+      "Profil → Premium tariflar → kerakli tarifni oching va «Sotib olish» tugmasini bosing, muddatni tanlang va Pixy orqali to'lang. Faqat bitta serial kerak bo'lsa, serial sahifasida «Shu serial» variantini tanlang. To'lovdan so'ng ilovaga qaytib, sahifani yangilang."
     ),
     (
       "Bepul qismlar bormi?",

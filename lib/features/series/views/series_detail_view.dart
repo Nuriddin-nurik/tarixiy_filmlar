@@ -10,6 +10,7 @@ import '../../../core/theme/app_colors.dart';
 import '../../../core/utils/release_date.dart';
 import '../../../core/widgets/app_widgets.dart';
 import '../../../data/models/series_details_model.dart';
+import '../../../data/models/subscription_models.dart';
 import '../../subscription/widgets/purchase_sheet.dart';
 import '../../subscription/widgets/unlock_sheet.dart';
 import '../controllers/comments_controller.dart';
@@ -261,7 +262,7 @@ class SeriesDetailView extends GetView<SeriesDetailController> {
                   ...parts.map((p) => _EpisodeTile(
                         part: p,
                         onTap: () => !p.hasAccess && !p.free
-                            ? showUnlockSheet(series, controller.plans)
+                            ? _unlock()
                             : _openPlayer(episodeId: p.episodeId),
                       )),
                   ...upcoming.map((p) => _UpcomingEpisodeTile(
@@ -310,6 +311,15 @@ class SeriesDetailView extends GetView<SeriesDetailController> {
         child: Text(text, style: _t(12, FontWeight.w600, Colors.white.withValues(alpha: 0.8), height: 16 / 12)),
       );
 
+  Future<void> _unlock() async {
+    final opts = controller.options.value;
+    if (opts != null) {
+      await showUnlockOptions(opts);
+    } else {
+      await showUnlockSheet(controller.series);
+    }
+  }
+
   Future<void> _openTelegram(String url) async {
     final uri = Uri.tryParse(url.startsWith('http') ? url : 'https://$url');
     if (uri == null || !await launchUrl(uri, mode: LaunchMode.externalApplication)) {
@@ -319,11 +329,12 @@ class SeriesDetailView extends GetView<SeriesDetailController> {
 
   Widget _paidCard(int? firstPaid, int partCount) {
     final series = controller.series;
-    final plan = series.subscriptionBased == true
-        ? controller.plans.firstWhereOrNull((p) => p.monthlyPrice != null)
-        : null;
-    final seriesMonths = series.quarterlyPrice != null ? 3 : 1;
-    final seriesPrice = series.quarterlyPrice ?? series.monthlyPrice;
+    final opts = controller.options.value;
+    final plans = opts?.plans ?? const <SubscriptionPlanModel>[];
+    final monthlyPrice = opts != null ? opts.monthlyPrice : series.monthlyPrice;
+    final quarterlyPrice = opts != null ? opts.quarterlyPrice : series.quarterlyPrice;
+    final seriesMonths = quarterlyPrice != null ? 3 : 1;
+    final seriesPrice = quarterlyPrice ?? monthlyPrice;
 
     return Container(
       padding: EdgeInsets.all(14.w),
@@ -362,27 +373,24 @@ class SeriesDetailView extends GetView<SeriesDetailController> {
             ],
           ),
           SizedBox(height: 10.h),
-          if (plan != null) ...[
+          for (var i = 0; i < plans.length; i++) ...[
             _PriceOption(
-              highlighted: true,
-              title: plan.name,
-              tag: '1 oy cheksiz'.tr,
-              subtitle: 'Barcha seriallarga cheksiz kirish'.tr,
-              price: plan.monthlyPrice!,
-              per: 'oyiga'.tr,
-              badge: 'ENG FOYDALI'.tr,
-              onTap: () => showPurchaseSheet(
-                planId: plan.id,
-                title: plan.name,
-                monthlyPrice: plan.monthlyPrice,
-                quarterlyPrice: plan.quarterlyPrice,
-              ),
+              highlighted: i == 0,
+              title: plans[i].name,
+              tag: plans[i].monthlyPrice != null ? '1 oy cheksiz'.tr : '3 oy cheksiz'.tr,
+              subtitle: planReach(plans[i]),
+              price: plans[i].monthlyPrice ?? plans[i].quarterlyPrice,
+              per: plans[i].monthlyPrice != null ? 'oyiga'.tr : '3 oyga'.tr,
+              badge: i == 0 && !plans[i].allSeries && plans[i].seriesCount > 1
+                  ? '@n ta serial'.trParams({'n': '${plans[i].seriesCount}'}).toUpperCase()
+                  : (i == 0 && plans[i].allSeries ? 'ENG FOYDALI'.tr : null),
+              onTap: () => buyPlan(plans[i]),
             ),
             SizedBox(height: 8.h),
           ],
           if (seriesPrice != null)
             _PriceOption(
-              highlighted: plan == null,
+              highlighted: plans.isEmpty,
               title: "Shu serial (to'liq)".tr,
               subtitle: '@n ta qism • @m oy'.trParams({'n': '$partCount', 'm': '$seriesMonths'}),
               price: seriesPrice,
@@ -390,15 +398,15 @@ class SeriesDetailView extends GetView<SeriesDetailController> {
               onTap: () => showPurchaseSheet(
                 seriesId: series.id,
                 title: series.title ?? '',
-                monthlyPrice: series.monthlyPrice,
-                quarterlyPrice: series.quarterlyPrice,
+                monthlyPrice: monthlyPrice,
+                quarterlyPrice: quarterlyPrice,
               ),
             ),
-          if (plan == null && seriesPrice == null)
+          if (plans.isEmpty && seriesPrice == null)
             _PriceOption(
               highlighted: true,
-              title: "Obuna bo'lish".tr,
-              subtitle: 'Barcha seriallarga cheksiz kirish'.tr,
+              title: 'Premium tariflar'.tr,
+              subtitle: "Tariflarni ko'rish".tr,
               onTap: () => Get.toNamed(Routes.SUBSCRIPTION),
             ),
           SizedBox(height: 14.h),

@@ -555,6 +555,12 @@ class SeriesPosterCard extends StatelessWidget {
                           ),
                         ),
                       ),
+                    if (series.subscriptionBased == true)
+                      Positioned(
+                        top: 6.h,
+                        right: 6.w,
+                        child: const SubscriptionBadge(),
+                      ),
                   ],
                 ),
               ),
@@ -582,6 +588,46 @@ class SeriesPosterCard extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+class SubscriptionBadge extends StatelessWidget {
+  const SubscriptionBadge({super.key});
+
+  @override
+  Widget build(BuildContext context) {
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(6.r),
+      child: BackdropFilter(
+        filter: ImageFilter.blur(sigmaX: 6, sigmaY: 6),
+        child: Container(
+          padding: EdgeInsets.symmetric(horizontal: 5.w, vertical: 2.h),
+          decoration: BoxDecoration(
+            color: Colors.black.withValues(alpha: 0.55),
+            borderRadius: BorderRadius.circular(6.r),
+            border: Border.all(color: AppColors.gold.withValues(alpha: 0.6), width: 0.6),
+          ),
+          child: Row(
+            mainAxisSize: MainAxisSize.min,
+            children: [
+              Icon(Icons.workspace_premium_rounded, size: 10.sp, color: AppColors.gold),
+              SizedBox(width: 2.w),
+              Text(
+                'Premium'.tr,
+                maxLines: 1,
+                style: TextStyle(
+                  color: AppColors.gold,
+                  fontSize: 8.5.sp,
+                  fontWeight: FontWeight.w700,
+                  letterSpacing: 0.3,
+                  height: 1.3,
+                ),
+              ),
+            ],
+          ),
         ),
       ),
     );

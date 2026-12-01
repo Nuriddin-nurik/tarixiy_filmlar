@@ -210,12 +210,31 @@ class ProfileView extends GetView<ProfileController> {
   }
 
   List<Widget> _subscriptionSection(MySubscriptionModel? sub, bool hasActivePlans) {
-    final active = sub?.active ?? false;
-    final showCard = active || hasActivePlans;
     String date(DateTime d) =>
         '${d.day.toString().padLeft(2, '0')}.${d.month.toString().padLeft(2, '0')}.${d.year}';
+    final activePlans = sub?.plans ?? const <PlanAccessModel>[];
+    final active = activePlans.isNotEmpty || (sub?.active ?? false);
+    final showCard = active || hasActivePlans;
+    final nearest = activePlans.where((p) => p.endDate != null).fold<PlanAccessModel?>(
+          null,
+          (a, b) => a == null || b.daysLeft < a.daysLeft ? b : a,
+        );
+    final String subtitle;
+    if (activePlans.length == 1 && nearest != null) {
+      subtitle = '@nom • @kun kun qoldi'.trParams({'nom': nearest.name, 'kun': '${nearest.daysLeft}'});
+    } else if (activePlans.length > 1) {
+      subtitle = '@n ta tarif faol'.trParams({'n': '${activePlans.length}'}) +
+          (nearest != null ? ' • ${'@kun kun qoldi'.trParams({'kun': '${nearest.daysLeft}'})}' : '');
+    } else if (active && sub!.endDate != null) {
+      subtitle = '@kun kun qoldi • @sana gacha'.trParams({'kun': '${sub.daysLeft}', 'sana': date(sub.endDate!)});
+    } else {
+      subtitle = "Seriallar to'plamlarini qulay narxda oling".tr;
+    }
 
-    final card = Container(
+    final card = GestureDetector(
+      behavior: HitTestBehavior.opaque,
+      onTap: () => Get.toNamed(Routes.SUBSCRIPTION),
+      child: Container(
       padding: EdgeInsets.all(16.w),
       decoration: BoxDecoration(
         color: const Color(0xFF0A1811),
@@ -238,14 +257,12 @@ class ProfileView extends GetView<ProfileController> {
             child: Column(
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
-                Text(active ? 'Premium obuna faol'.tr : 'Premium obuna'.tr,
+                Text('Premium tariflar'.tr,
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                     style: TextStyle(color: AppColors.green, fontSize: 18.sp, fontWeight: FontWeight.w700, height: 28 / 18)),
                 Text(
-                  active && sub!.endDate != null
-                      ? '@kun kun qoldi • @sana gacha'.trParams({'kun': '${sub.daysLeft}', 'sana': date(sub.endDate!)})
-                      : "Obunadagi seriallarni cheklovsiz ko'ring".tr,
+                  subtitle,
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                   style: TextStyle(color: _soft, fontSize: 12.sp, height: 16 / 12),
@@ -262,12 +279,13 @@ class ProfileView extends GetView<ProfileController> {
               onTap: () => Get.toNamed(Routes.SUBSCRIPTION),
               child: Padding(
                 padding: EdgeInsets.symmetric(horizontal: 16.w, vertical: 8.h),
-                child: Text(active ? 'Uzaytirish'.tr : 'Ulanish'.tr,
+                child: Text("Ko'rish".tr,
                     style: TextStyle(color: Colors.white, fontSize: 14.sp, fontWeight: FontWeight.w700, height: 20 / 14)),
               ),
             ),
           ),
         ],
+      ),
       ),
     );
 

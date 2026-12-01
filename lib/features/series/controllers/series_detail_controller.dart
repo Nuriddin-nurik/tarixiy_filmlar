@@ -18,7 +18,7 @@ class SeriesDetailController extends GetxController with WidgetsBindingObserver 
   var likeCount = 0.obs;
   var reminded = false.obs;
   final remindedEpisodes = <int>{}.obs;
-  var plans = <SubscriptionPlanModel>[].obs;
+  final options = Rxn<SeriesPurchaseOptionsModel>();
   late final CommentsController comments;
 
   @override
@@ -28,12 +28,12 @@ class SeriesDetailController extends GetxController with WidgetsBindingObserver 
     comments = Get.put(CommentsController(series.id!), tag: 'comments_${series.id}');
     WidgetsBinding.instance.addObserver(this);
     fetchDetails();
-    _loadPlans();
+    loadOptions();
   }
 
-  Future<void> _loadPlans() async {
+  Future<void> loadOptions() async {
     try {
-      plans.value = await _apiProvider.getSubscriptionPlans();
+      options.value = await _apiProvider.getSeriesOptions(series.id!);
     } catch (_) {
     }
   }

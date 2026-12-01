@@ -87,7 +87,7 @@ class _PurchasedFolderState extends State<PurchasedFolder> with SingleTickerProv
         children: [
           Positioned.fill(
             child: CustomPaint(
-              painter: _FolderBackPainter(
+              painter: FolderBackPainter(
                 tabHeight: tabH,
                 tabWidth: 132.w,
                 radius: 14.r,
@@ -184,79 +184,89 @@ class _PurchasedFolderState extends State<PurchasedFolder> with SingleTickerProv
 
   Widget _front(List<SeriesAccessModel> list, SeriesAccessModel? nearest, bool urgent, double t) {
     return Container(
-      padding: EdgeInsets.fromLTRB(16.w, 12.h, 12.w, 12.h),
+      padding: const EdgeInsets.all(1),
       decoration: BoxDecoration(
         borderRadius: BorderRadius.circular(14.r),
-        gradient: const LinearGradient(
+        gradient: LinearGradient(
           begin: Alignment.topCenter,
           end: Alignment.bottomCenter,
-          colors: [_frontTop, _frontBottom],
-        ),
-        border: Border(
-          top: BorderSide(color: AppColors.seriesGold.withValues(alpha: 0.45), width: 1),
-          left: BorderSide(color: AppColors.green.withValues(alpha: 0.25)),
-          right: BorderSide(color: AppColors.green.withValues(alpha: 0.25)),
-          bottom: BorderSide(color: AppColors.green.withValues(alpha: 0.25)),
+          colors: [
+            AppColors.seriesGold.withValues(alpha: 0.45),
+            AppColors.green.withValues(alpha: 0.25),
+            AppColors.green.withValues(alpha: 0.25),
+          ],
+          stops: const [0, 0.3, 1],
         ),
         boxShadow: [
           BoxShadow(color: Colors.black.withValues(alpha: 0.5), blurRadius: 16, offset: const Offset(0, -6)),
           BoxShadow(color: AppColors.green.withValues(alpha: 0.12 + 0.1 * t.clamp(0.0, 1.0)), blurRadius: 24, offset: const Offset(0, 8)),
         ],
       ),
-      child: Row(
-        children: [
-          Expanded(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              crossAxisAlignment: CrossAxisAlignment.start,
-              children: [
-                Text(
-                  'Sotib olingan seriallar'.tr,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.w700, height: 1.3),
-                ),
-                SizedBox(height: 4.h),
-                if (nearest != null)
-                  Row(
-                    children: [
-                      Container(
-                        width: 6.w,
-                        height: 6.w,
-                        decoration: BoxDecoration(
-                          shape: BoxShape.circle,
-                          color: urgent ? AppColors.danger : AppColors.playerAccentText,
-                        ),
-                      ),
-                      SizedBox(width: 6.w),
-                      Flexible(
-                        child: Text(
-                          '@kun kun qoldi • @sana gacha'.trParams({'kun': '${nearest.daysLeft}', 'sana': _date(nearest.endDate!)}),
-                          maxLines: 1,
-                          overflow: TextOverflow.ellipsis,
-                          style: TextStyle(color: urgent ? AppColors.danger : _soft, fontSize: 12.sp, height: 16 / 12),
-                        ),
-                      ),
-                    ],
+      child: Container(
+        padding: EdgeInsets.fromLTRB(15.w, 11.h, 11.w, 11.h),
+        decoration: BoxDecoration(
+          borderRadius: BorderRadius.circular(13.r),
+          gradient: const LinearGradient(
+            begin: Alignment.topCenter,
+            end: Alignment.bottomCenter,
+            colors: [_frontTop, _frontBottom],
+          ),
+        ),
+        child: Row(
+          children: [
+            Expanded(
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                crossAxisAlignment: CrossAxisAlignment.start,
+                children: [
+                  Text(
+                    'Sotib olingan seriallar'.tr,
+                    maxLines: 1,
+                    overflow: TextOverflow.ellipsis,
+                    style: TextStyle(color: Colors.white, fontSize: 16.sp, fontWeight: FontWeight.w700, height: 1.3),
                   ),
-              ],
+                  SizedBox(height: 4.h),
+                  if (nearest != null)
+                    Row(
+                      children: [
+                        Container(
+                          width: 6.w,
+                          height: 6.w,
+                          decoration: BoxDecoration(
+                            shape: BoxShape.circle,
+                            color: urgent ? AppColors.danger : AppColors.playerAccentText,
+                          ),
+                        ),
+                        SizedBox(width: 6.w),
+                        Flexible(
+                          child: Text(
+                            '@kun kun qoldi • @sana gacha'.trParams({'kun': '${nearest.daysLeft}', 'sana': _date(nearest.endDate!)}),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: TextStyle(color: urgent ? AppColors.danger : _soft, fontSize: 12.sp, height: 16 / 12),
+                          ),
+                        ),
+                      ],
+                    ),
+                ],
+              ),
             ),
-          ),
-          SizedBox(width: 8.w),
-          Container(
-            width: 34.w,
-            height: 34.w,
-            decoration: BoxDecoration(
-              shape: BoxShape.circle,
-              color: AppColors.green.withValues(alpha: 0.18),
-              border: Border.all(color: AppColors.green.withValues(alpha: 0.5)),
+            SizedBox(width: 8.w),
+            Container(
+              width: 34.w,
+              height: 34.w,
+              decoration: BoxDecoration(
+                shape: BoxShape.circle,
+                color: AppColors.green.withValues(alpha: 0.18),
+                border: Border.all(color: AppColors.green.withValues(alpha: 0.5)),
+              ),
+              child: Transform.rotate(
+                angle: math.pi * _reveal.value,
+                child: Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white, size: 22.sp),
+              ),
             ),
-            child: Transform.rotate(
-              angle: math.pi * _reveal.value,
-              child: Icon(Icons.keyboard_arrow_down_rounded, color: Colors.white, size: 22.sp),
-            ),
-          ),
-        ],
+          ],
+        ),
       ),
     );
   }
@@ -337,8 +347,8 @@ class _PurchasedFolderState extends State<PurchasedFolder> with SingleTickerProv
   }
 }
 
-class _FolderBackPainter extends CustomPainter {
-  _FolderBackPainter({
+class FolderBackPainter extends CustomPainter {
+  FolderBackPainter({
     required this.tabHeight,
     required this.tabWidth,
     required this.radius,
@@ -393,6 +403,6 @@ class _FolderBackPainter extends CustomPainter {
   }
 
   @override
-  bool shouldRepaint(covariant _FolderBackPainter old) =>
+  bool shouldRepaint(covariant FolderBackPainter old) =>
       old.stroke != stroke || old.top != top || old.bottom != bottom || old.tabWidth != tabWidth;
 }
